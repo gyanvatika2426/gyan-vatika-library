@@ -108,7 +108,8 @@
     tr:hover td { background: #f8fafc; }
 
     .pill {
-      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 600; white-space: nowrap;
       background: #e0e7ff; color: #1e3a8a;
     }
 
@@ -589,8 +590,8 @@
           <td style="white-space:nowrap;">
             <button class="btn btn-primary btn-sm" onclick="viewDetails(${i})">Details</button>
             <button class="btn btn-outline btn-sm" style="margin-left:4px;" onclick="viewId(${i})">View ID</button>
-            <button class="btn btn-sm" style="background:#f59e0b; color:#fff; border:none; margin-left:4px;" onclick="editStudent(${i})">Update</button>
-            <button class="btn btn-sm" style="background:#dc2626; color:#fff; border:none; margin-left:4px;" onclick="deleteStudent(${i})">Delete</button>
+            <button class="btn btn-sm" title="Update" style="background:#f59e0b; color:#fff; border:none; margin-left:4px; padding:6px 8px;" onclick="editStudent(${i})">✏️</button>
+            <button class="btn btn-sm" title="Delete" style="background:#dc2626; color:#fff; border:none; margin-left:4px; padding:6px 8px;" onclick="deleteStudent(${i})">🗑️</button>
           </td>
         </tr>
       `).join('');
