@@ -48,8 +48,11 @@
     .subtitle { font-size: 0.86rem; color: var(--muted); margin-bottom: 20px; }
 
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .name-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; grid-column: 1 / -1; }
     .full { grid-column: 1 / -1; }
-    @media (max-width: 680px) { .form-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) {
+      .form-grid, .name-grid { grid-template-columns: 1fr; }
+    }
 
     label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #1e293b; }
     label .req { color: var(--danger); }
@@ -72,8 +75,8 @@
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 11px 20px; border: none; border-radius: 8px;
-      font-size: 0.92rem; font-weight: 600; cursor: pointer;
+      padding: 10px 18px; border: none; border-radius: 8px;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
@@ -144,22 +147,28 @@
 
   <main class="container">
 
-    <!-- USER PANEL (Default view for students) -->
+    <!-- USER PANEL -->
     <section id="userPanel" class="card">
       <h2>New Student Registration</h2>
-      <p class="subtitle">Fields marked with * are required. One registration is allowed per primary mobile number.</p>
+      <p class="subtitle">Fields marked with * are required. Only one registration is allowed per primary mobile number.</p>
 
       <div id="formAlert" class="alert"></div>
 
       <form id="regForm" novalidate>
         <div class="form-grid">
-          <div>
-            <label for="firstName">First Name <span class="req">*</span></label>
-            <input id="firstName" type="text" required placeholder="e.g. Rahul" />
-          </div>
-          <div>
-            <label for="lastName">Last Name <span class="req">*</span></label>
-            <input id="lastName" type="text" required placeholder="e.g. Kumar" />
+          <div class="name-grid">
+            <div>
+              <label for="firstName">First Name <span class="req">*</span></label>
+              <input id="firstName" type="text" required placeholder="e.g. Rahul" />
+            </div>
+            <div>
+              <label for="middleName">Middle Name</label>
+              <input id="middleName" type="text" placeholder="Optional" />
+            </div>
+            <div>
+              <label for="lastName">Last Name <span class="req">*</span></label>
+              <input id="lastName" type="text" required placeholder="e.g. Kumar" />
+            </div>
           </div>
 
           <div>
@@ -304,8 +313,8 @@
     // =========================================================================
     // CONFIGURATION — EDIT THESE TWO LINES ON GITHUB BEFORE DEPLOYING ON VERCEL
     // =========================================================================
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzdS5hG_OQzmHQEYWtKqs1Yldk6lTrCbWUeQ6lYWMcC82KnajGLa61VH9Gkot8_jpb/exec';             // Paste your Google Apps Script /exec URL here
-    const ADMIN_PASSWORD = 'Gyanvatika2426'; // Change this to your private admin password
+    const SCRIPT_URL = '';             // Paste your Google Apps Script /exec URL here
+    const ADMIN_PASSWORD = 'admin123'; // Change this to your private admin password
     // =========================================================================
 
     const MOBILE_REGEX = /^[6-9][0-9]{9}$/;
@@ -330,21 +339,17 @@
       }
     }
 
-    function resetMessages() {
-      document.getElementById('formAlert').className = 'alert';
-      ['mobileErr','altMobileErr','seatErr','fileErr','fileOk'].forEach(id => {
-        const el = document.getElementById(id);
-        el.style.display = 'none';
-        el.textContent = '';
-      });
-      selectedFileObj = null;
-      document.getElementById('submitBtn').disabled = false;
-    }
-
-    function showErr(id, msg) {
+    function showMsg(id, msg) {
       const el = document.getElementById(id);
       el.textContent = msg;
       el.style.display = msg ? 'block' : 'none';
+    }
+
+    function resetMessages() {
+      document.getElementById('formAlert').className = 'alert';
+      ['mobileErr','altMobileErr','seatErr','fileErr','fileOk'].forEach(id => showMsg(id, ''));
+      selectedFileObj = null;
+      document.getElementById('submitBtn').disabled = false;
     }
 
     function validateMobiles() {
@@ -353,20 +358,20 @@
       let ok = true;
 
       if (m && !MOBILE_REGEX.test(m)) {
-        showErr('mobileErr', 'Enter a valid 10-digit Indian mobile number (starts with 6–9).');
+        showMsg('mobileErr', 'Enter a valid 10-digit Indian mobile number (starts with 6–9).');
         ok = false;
       } else {
-        showErr('mobileErr', '');
+        showMsg('mobileErr', '');
       }
 
       if (a && !MOBILE_REGEX.test(a)) {
-        showErr('altMobileErr', 'Enter a valid 10-digit Indian alternate number.');
+        showMsg('altMobileErr', 'Enter a valid 10-digit Indian alternate number.');
         ok = false;
       } else if (m && a && m === a) {
-        showErr('altMobileErr', 'Alternate number cannot be the same as Primary Mobile Number.');
+        showMsg('altMobileErr', 'Alternate number cannot be the same as Primary Mobile Number.');
         ok = false;
       } else {
-        showErr('altMobileErr', '');
+        showMsg('altMobileErr', '');
       }
       return ok;
     }
@@ -378,19 +383,19 @@
     document.getElementById('idFile').addEventListener('change', async function () {
       const file = this.files[0];
       selectedFileObj = null;
-      showErr('fileErr', '');
-      document.getElementById('fileOk').style.display = 'none';
+      showMsg('fileErr', '');
+      showMsg('fileOk', '');
       if (!file) return;
 
       if (file.size > MAX_BYTES) {
-        showErr('fileErr', 'File is larger than 10 MB. Please upload a smaller image or PDF.');
+        showMsg('fileErr', 'File is larger than 10 MB. Please upload a smaller image or PDF.');
         this.value = '';
         return;
       }
 
       const validTypes = ['image/jpeg', 'image/png', 'application/pdf'];
       if (!validTypes.includes(file.type)) {
-        showErr('fileErr', 'Only JPG, PNG, or PDF files are allowed.');
+        showMsg('fileErr', 'Only JPG, PNG, or PDF files are allowed.');
         this.value = '';
         return;
       }
@@ -399,7 +404,7 @@
         const buffer = await file.arrayBuffer();
         const text = new TextDecoder('latin1').decode(buffer);
         if (text.includes('/Encrypt')) {
-          showErr('fileErr', 'This PDF is password-protected. Please upload an unlocked PDF.');
+          showMsg('fileErr', 'This PDF is password-protected. Please upload an unlocked PDF.');
           this.value = '';
           return;
         }
@@ -408,12 +413,14 @@
       const reader = new FileReader();
       reader.onload = () => {
         selectedFileObj = { name: file.name, type: file.type, data: reader.result };
-        const okEl = document.getElementById('fileOk');
-        okEl.textContent = `Ready: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
-        okEl.style.display = 'block';
+        showMsg('fileOk', `Ready: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`);
       };
       reader.readAsDataURL(file);
     });
+
+    function fullName(s) {
+      return [s.firstName, s.middleName, s.lastName].filter(Boolean).join(' ');
+    }
 
     // Submit Registration
     document.getElementById('regForm').addEventListener('submit', async function (e) {
@@ -422,6 +429,7 @@
       alertBox.className = 'alert';
 
       const firstName = document.getElementById('firstName').value.trim();
+      const middleName = document.getElementById('middleName').value.trim();
       const lastName = document.getElementById('lastName').value.trim();
       const gender = document.getElementById('gender').value;
       const fatherName = document.getElementById('fatherName').value.trim();
@@ -446,19 +454,19 @@
 
       const seatNum = Number(seatNo);
       if (!seatNo || seatNum < 1 || seatNum > 300) {
-        showErr('seatErr', 'Seat No. must be between 1 and 300.');
+        showMsg('seatErr', 'Seat No. must be between 1 and 300.');
         return;
       } else {
-        showErr('seatErr', '');
+        showMsg('seatErr', '');
       }
 
       if (!selectedFileObj) {
-        showErr('fileErr', 'Please upload a valid JPG, PNG, or unlocked PDF ID proof.');
+        showMsg('fileErr', 'Please upload a valid JPG, PNG, or unlocked PDF ID proof.');
         return;
       }
 
       const payload = {
-        firstName, lastName, gender, fatherName, mobile, altMobile, address, seatNo, idType,
+        firstName, middleName, lastName, gender, fatherName, mobile, altMobile, address, seatNo, idType,
         fileName: selectedFileObj.name,
         fileData: selectedFileObj.data
       };
@@ -482,7 +490,7 @@
           }
           existing.push({
             timestamp: new Date().toISOString(),
-            firstName, lastName, gender, fatherName, mobile, altMobile, address, seatNo, idType,
+            firstName, middleName, lastName, gender, fatherName, mobile, altMobile, address, seatNo, idType,
             idSubmitted: 'Yes',
             fileUrl: selectedFileObj.data
           });
@@ -492,8 +500,7 @@
         alertBox.textContent = 'Registration submitted successfully!';
         alertBox.className = 'alert success';
         this.reset();
-        selectedFileObj = null;
-        document.getElementById('fileOk').style.display = 'none';
+        resetMessages();
       } catch (err) {
         alertBox.textContent = err.message;
         alertBox.className = 'alert error';
@@ -508,10 +515,10 @@
       const val = document.getElementById('adminPassInput').value;
       if (val === ADMIN_PASSWORD) {
         sessionStorage.setItem('gv_admin', '1');
-        document.getElementById('loginErr').style.display = 'none';
+        showMsg('loginErr', '');
         showDashboard();
       } else {
-        showErr('loginErr', 'Incorrect password.');
+        showMsg('loginErr', 'Incorrect password.');
       }
     }
 
@@ -549,7 +556,7 @@
       const t = document.getElementById('filterIdType').value;
       return studentsData.filter(s => {
         const matchQ = !q ||
-          `${s.firstName} ${s.lastName}`.toLowerCase().includes(q) ||
+          fullName(s).toLowerCase().includes(q) ||
           String(s.mobile).includes(q) ||
           String(s.seatNo).includes(q);
         const matchG = !g || s.gender === g;
@@ -573,7 +580,7 @@
       tbody.innerHTML = list.map((s, i) => `
         <tr>
           <td><strong>#${s.seatNo || '-'}</strong></td>
-          <td>${s.firstName} ${s.lastName}</td>
+          <td>${fullName(s)}</td>
           <td>${s.gender || '-'}</td>
           <td>${s.mobile}</td>
           <td>${s.altMobile}</td>
@@ -588,7 +595,7 @@
 
     function viewDetails(idx) {
       const s = getFiltered()[idx];
-      document.getElementById('modalTitle').textContent = `${s.firstName} ${s.lastName}`;
+      document.getElementById('modalTitle').textContent = fullName(s);
       document.getElementById('modalBody').innerHTML = `
         <div class="detail-row"><strong>Seat No.</strong><span>${s.seatNo || '-'}</span></div>
         <div class="detail-row"><strong>Gender</strong><span>${s.gender || '-'}</span></div>
@@ -604,7 +611,7 @@
 
     function viewId(idx) {
       const s = getFiltered()[idx];
-      document.getElementById('modalTitle').textContent = `ID Proof — ${s.firstName} ${s.lastName}`;
+      document.getElementById('modalTitle').textContent = `ID Proof — ${fullName(s)}`;
       const url = s.fileUrl || '';
       if (url.startsWith('http')) {
         document.getElementById('modalBody').innerHTML = `
@@ -628,7 +635,7 @@
     function downloadCSV() {
       const list = getFiltered();
       if (!list.length) return alert('No records to export.');
-      const headers = ['Timestamp','First Name','Last Name','Gender','Father/Guardian','Mobile','Alt Mobile','Address','Seat No','ID Type','ID Document Link'];
+      const headers = ['Timestamp','First Name','Middle Name','Last Name','Gender','Father/Guardian','Mobile','Alt Mobile','Address','Seat No','ID Type','ID Document Link'];
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
       const rows = list.map(s => {
@@ -636,7 +643,7 @@
           ? `=HYPERLINK("${s.fileUrl}", "Open ID Proof")`
           : 'Demo Upload (Connect Google Sheet for link)';
         return [
-          s.timestamp, s.firstName, s.lastName, s.gender, s.fatherName,
+          s.timestamp, s.firstName, s.middleName || '', s.lastName, s.gender, s.fatherName,
           s.mobile, s.altMobile, s.address, s.seatNo, s.idType, link
         ].map(esc).join(',');
       });
