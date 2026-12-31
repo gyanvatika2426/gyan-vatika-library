@@ -396,9 +396,7 @@
       const alertBox = document.getElementById('formAlert');
       alertBox.textContent = 'A registration has already been submitted from this device. Only one registration is allowed per phone.';
       alertBox.className = 'alert error';
-      document.getElementById('regForm').querySelectorAll('input, select, textarea, button').forEach(el => {
-        el.disabled = true;
-      });
+      document.getElementById('regForm').classList.add('hidden');
     }
     function showMsg(id, msg) {
       const el = document.getElementById(id);
