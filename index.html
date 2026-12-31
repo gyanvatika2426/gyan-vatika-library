@@ -578,7 +578,7 @@
         return;
       }
 
-            tbody.innerHTML = list.map((s, i) => `
+      tbody.innerHTML = list.map((s, i) => `
         <tr>
           <td><strong>#${s.seatNo || '-'}</strong></td>
           <td>${fullName(s)}</td>
@@ -609,7 +609,8 @@
       `;
       document.getElementById('modalBackdrop').classList.remove('hidden');
     }
- function viewId(idx) {
+
+    function viewId(idx) {
       const s = getFiltered()[idx];
       document.getElementById('modalTitle').textContent = `ID Proof — ${fullName(s)}`;
       const url = s.fileUrl || '';
@@ -645,7 +646,155 @@
       }
       document.getElementById('modalBackdrop').classList.remove('hidden');
     }
-    
+
+    function editStudent(idx) {
+      const s = getFiltered()[idx];
+      document.getElementById('modalTitle').textContent = `Update Student — Seat #${s.seatNo}`;
+      const docLink = s.fileUrl && s.fileUrl.startsWith('http')
+        ? `<a href="${s.fileUrl}" target="_blank" rel="noopener" style="font-size:0.82rem; color:#2563eb;">View Current Document</a>`
+        : `<span style="font-size:0.82rem; color:#64748b;">No document uploaded</span>`;
+
+      document.getElementById('modalBody').innerHTML = `
+        <form id="editForm" onsubmit="saveStudentEdit(event, '${String(s.mobile)}', '${s.seatNo}')" style="display:grid; gap:10px;">
+          <div>
+            <label style="font-size:0.85rem; color:#64748b;">Seat No. (Cannot be changed)</label>
+            <input type="text" value="${s.seatNo}" disabled style="width:100%; background:#f1f5f9; color:#475569; padding:8px; border:1px solid #cbd5e1; border-radius:6px;" />
+          </div>
+          <div>
+            <label style="font-size:0.85rem;">First Name *</label>
+            <input id="edFirst" type="text" value="${s.firstName || ''}" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;" />
+          </div>
+          <div>
+            <label style="font-size:0.85rem;">Middle Name</label>
+            <input id="edMiddle" type="text" value="${s.middleName || ''}" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;" />
+          </div>
+          <div>
+            <label style="font-size:0.85rem;">Last Name *</label>
+            <input id="edLast" type="text" value="${s.lastName || ''}" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;" />
+          </div>
+          <div>
+            <label style="font-size:0.85rem;">Gender *</label>
+            <select id="edGender" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+              <option value="Male" ${s.gender === 'Male' ? 'selected' : ''}>Male</option>
+              <option value="Female" ${s.gender === 'Female' ? 'selected' : ''}>Female</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.85rem;">Father / Guardian Name *</label>
+            <input id="edFather" type="text" value="${s.fatherName || ''}" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;" />
+          </div>
+          <div>
+            <label style="font-size:0.85rem;">Primary Mobile *</label>
+            <input id="edMobile" type="text" pattern="[0-9]{10}" value="${s.mobile || ''}" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;" />
+          </div>
+          <div>
+            <label style="font-size:0.85rem;">Alternate Mobile</label>
+            <input id="edAltMobile" type="text" pattern="[0-9]{10}" value="${s.altMobile || ''}" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;" />
+          </div>
+          <div>
+            <label style="font-size:0.85rem;">Address *</label>
+            <textarea id="edAddress" rows="2" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">${s.address || ''}</textarea>
+          </div>
+          <div>
+            <label style="font-size:0.85rem;">ID Proof Type *</label>
+            <select id="edIdType" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+              <option value="Aadhaar Card" ${s.idType === 'Aadhaar Card' ? 'selected' : ''}>Aadhaar Card</option>
+              <option value="PAN Card" ${s.idType === 'PAN Card' ? 'selected' : ''}>PAN Card</option>
+              <option value="Student ID Card" ${s.idType === 'Student ID Card' ? 'selected' : ''}>Student ID Card</option>
+              <option value="Voter ID Card" ${s.idType === 'Voter ID Card' ? 'selected' : ''}>Voter ID Card</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.85rem;">ID Document (Optional: upload new file to replace)</label>
+            <div style="margin:4px 0;">${docLink}</div>
+            <input id="edFile" type="file" accept="image/*,.pdf" style="width:100%; font-size:0.85rem;" />
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+            <button type="button" onclick="hideModal()" class="btn btn-sm" style="background:#e2e8f0; color:#1e293b;">Cancel</button>
+            <button type="submit" id="edSaveBtn" class="btn btn-primary btn-sm">Save Changes</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    async function saveStudentEdit(e, originalMobile, seatNo) {
+      e.preventDefault();
+      const btn = document.getElementById('edSaveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const payload = {
+        action: 'update',
+        originalMobile: originalMobile,
+        seatNo: seatNo,
+        firstName: document.getElementById('edFirst').value.trim(),
+        middleName: document.getElementById('edMiddle').value.trim(),
+        lastName: document.getElementById('edLast').value.trim(),
+        gender: document.getElementById('edGender').value,
+        fatherName: document.getElementById('edFather').value.trim(),
+        mobile: document.getElementById('edMobile').value.trim(),
+        altMobile: document.getElementById('edAltMobile').value.trim(),
+        address: document.getElementById('edAddress').value.trim(),
+        idType: document.getElementById('edIdType').value
+      };
+
+      const fileInput = document.getElementById('edFile');
+      if (fileInput && fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        if (file.size > 10 * 1024 * 1024) {
+          alert('File must be under 10 MB.');
+          btn.disabled = false;
+          btn.textContent = 'Save Changes';
+          return;
+        }
+        const base64 = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(',')[1]);
+          reader.readAsDataURL(file);
+        });
+        payload.fileBase64 = base64;
+        payload.fileName = file.name;
+        payload.fileMimeType = file.type;
+      }
+
+      try {
+        const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const result = await res.json();
+        if (result.status === 'success') {
+          hideModal();
+          await loadStudents();
+        } else {
+          alert(result.message || 'Could not update record.');
+        }
+      } catch (err) {
+        alert('Network error while saving changes.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Changes';
+      }
+    }
+
+    async function deleteStudent(idx) {
+      const s = getFiltered()[idx];
+      if (!confirm(`Delete ${fullName(s)} (Seat #${s.seatNo}) from the library sheet?`)) return;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'delete', mobile: String(s.mobile) })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          await loadStudents();
+        } else {
+          alert(result.message || 'Could not delete record.');
+        }
+      } catch (err) {
+        alert('Network error while deleting record.');
+      }
+    }
+
     function hideModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
     function closeModal(e) { if (e.target.id === 'modalBackdrop') hideModal(); }
 
