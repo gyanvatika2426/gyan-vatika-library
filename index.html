@@ -562,7 +562,8 @@
         const matchG = !g || s.gender === g;
         const matchT = !t || s.idType === t;
         return matchQ && matchG && matchT;
-      });
+       })
+      .sort((a, b) => (Number(a.seatNo) || 9999) - (Number(b.seatNo) || 9999));
     }
 
     function renderTable() {
