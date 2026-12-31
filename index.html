@@ -158,8 +158,37 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>Gyan Vatika Library</h1>
-        <p id="headerSubtitle">Student Registration Portal</p>
+        <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Gyanvatika Library Logo">
+          <defs>
+            <radialGradient id="gvBg" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#0d9488"/>
+              <stop offset="65%" stop-color="#064e3b"/>
+              <stop offset="100%" stop-color="#022c22"/>
+            </radialGradient>
+            <linearGradient id="gvGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="50%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="57" fill="url(#gvBg)" stroke="url(#gvGold)" stroke-width="3.5"/>
+          <polygon points="60,15 62.5,22 70,22 64,26.5 66,33.5 60,29.2 54,33.5 56,26.5 50,22 57.5,22" fill="url(#gvGold)"/>
+          <path d="M24 52 C34 40 44 46 50 56 C40 54 30 58 24 52 Z" fill="url(#gvGold)" opacity="0.92"/>
+          <path d="M96 52 C86 40 76 46 70 56 C80 54 90 58 96 52 Z" fill="url(#gvGold)" opacity="0.92"/>
+          <ellipse cx="60" cy="60" rx="14" ry="18" fill="#022c22" stroke="url(#gvGold)" stroke-width="2"/>
+          <circle cx="54.5" cy="52" r="4.2" fill="#fde68a"/>
+          <circle cx="65.5" cy="52" r="4.2" fill="#fde68a"/>
+          <circle cx="54.5" cy="52" r="2" fill="#022c22"/>
+          <circle cx="65.5" cy="52" r="2" fill="#022c22"/>
+          <polygon points="60,55 57.5,60 62.5,60" fill="url(#gvGold)"/>
+          <path d="M28 84 Q44 76 60 85 Q76 76 92 84 L88 94 Q74 86 60 95 Q46 86 32 94 Z" fill="url(#gvGold)"/>
+          <path d="M60 85 L60 95" stroke="#022c22" stroke-width="1.5"/>
+          <text x="60" y="109" text-anchor="middle" fill="#fde68a" font-size="8.2" font-weight="700" letter-spacing="1.2">GYANVATIKA</text>
+        </svg>
+        <div>
+          <h1>Gyan Vatika Library</h1>
+          <p id="headerSubtitle">Wisdom &bull; Reading &bull; Success</p>
+        </div>
       </div>
       <span id="modeBadge" class="badge-mode hidden">Demo Mode</span>
     </div>
@@ -275,10 +304,11 @@
           </div>
         </div>
 
-        <div class="kpi-grid">
+                <div class="kpi-grid">
           <div class="kpi"><div class="label">Total Registered</div><div class="val" id="kpiTotal">0</div></div>
-          <div class="kpi"><div class="label">IDs Uploaded</div><div class="val" id="kpiDocs">0</div></div>
-          <div class="kpi"><div class="label">Unique Seats Used</div><div class="val" id="kpiSeats">0</div></div>
+          <div class="kpi male"><div class="label">Male</div><div class="val" id="kpiMale">0</div></div>
+          <div class="kpi female"><div class="label">Female</div><div class="val" id="kpiFemale">0</div></div>
+          <div class="kpi docs"><div class="label">IDs Uploaded</div><div class="val" id="kpiDocs">0</div></div>
         </div>
 
         <div class="toolbar">
