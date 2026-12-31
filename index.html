@@ -618,10 +618,10 @@
 
     function renderTable() {
       const list = getFiltered();
-      document.getElementById('kpiTotal').textContent = studentsData.length;
+            document.getElementById('kpiTotal').textContent = studentsData.length;
+      document.getElementById('kpiMale').textContent = studentsData.filter(s => s.gender === 'Male').length;
+      document.getElementById('kpiFemale').textContent = studentsData.filter(s => s.gender === 'Female').length;
       document.getElementById('kpiDocs').textContent = studentsData.filter(s => s.fileUrl && s.fileUrl !== 'No File Uploaded').length;
-      document.getElementById('kpiSeats').textContent = new Set(studentsData.map(s => String(s.seatNo)).filter(Boolean)).size;
-
       const tbody = document.getElementById('studentRows');
       if (!list.length) {
         tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;">No records found.</td></tr>';
