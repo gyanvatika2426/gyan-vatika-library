@@ -608,27 +608,43 @@
       `;
       document.getElementById('modalBackdrop').classList.remove('hidden');
     }
-
-    function viewId(idx) {
+ function viewId(idx) {
       const s = getFiltered()[idx];
       document.getElementById('modalTitle').textContent = `ID Proof — ${fullName(s)}`;
       const url = s.fileUrl || '';
+
       if (url.startsWith('http')) {
+        // Extract Google Drive File ID to build an embeddable preview URL
+        const idMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        const embedUrl = idMatch ? `https://drive.google.com/file/d/${idMatch[1]}/preview` : url;
+
         document.getElementById('modalBody').innerHTML = `
-          <div class="preview-box">
-            <p style="margin-bottom:10px;font-size:0.88rem;color:#475569;">Stored securely in Google Drive</p>
-            <a href="${url}" target="_blank" rel="noopener" class="btn btn-primary">Open Document in Google Drive</a>
+          <div class="preview-box" style="padding:10px;">
+            <iframe
+              src="${embedUrl}"
+              style="width:100%; height:62vh; max-height:480px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;"
+              allow="autoplay">
+            </iframe>
+            <div style="margin-top:12px;">
+              <a href="${url}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Open Full Document in Google Drive</a>
+            </div>
           </div>`;
       } else if (url.startsWith('data:image')) {
-        document.getElementById('modalBody').innerHTML = `<div class="preview-box"><img src="${url}" alt="ID Proof" /></div>`;
+        document.getElementById('modalBody').innerHTML = `
+          <div class="preview-box">
+            <img src="${url}" alt="ID Proof" style="width:100%; max-height:480px; object-fit:contain;" />
+          </div>`;
       } else if (url.startsWith('data:application/pdf')) {
-        document.getElementById('modalBody').innerHTML = `<div class="preview-box"><iframe src="${url}" style="width:100%;height:400px;border:0;"></iframe></div>`;
+        document.getElementById('modalBody').innerHTML = `
+          <div class="preview-box">
+            <iframe src="${url}" style="width:100%; height:62vh; max-height:480px; border:0;"></iframe>
+          </div>`;
       } else {
         document.getElementById('modalBody').innerHTML = `<p style="color:#64748b;">No document available.</p>`;
       }
       document.getElementById('modalBackdrop').classList.remove('hidden');
     }
-
+    
     function hideModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
     function closeModal(e) { if (e.target.id === 'modalBackdrop') hideModal(); }
 
