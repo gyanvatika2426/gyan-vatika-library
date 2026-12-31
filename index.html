@@ -312,6 +312,7 @@
           <div class="kpi female"><div class="label">Female</div><div class="val" id="kpiFemale">0</div></div>
           <div class="kpi docs"><div class="label">IDs Uploaded</div><div class="val" id="kpiDocs">0</div></div>
         </div>
+        </div>
 
         <div class="toolbar">
           <input id="searchBox" type="text" placeholder="Search by name, mobile, or seat no..." oninput="renderTable()" />
@@ -620,7 +621,7 @@
 
     function renderTable() {
       const list = getFiltered();
-            document.getElementById('kpiTotal').textContent = studentsData.length;
+                  document.getElementById('kpiTotal').textContent = studentsData.length;
       document.getElementById('kpiMale').textContent = studentsData.filter(s => s.gender === 'Male').length;
       document.getElementById('kpiFemale').textContent = studentsData.filter(s => s.gender === 'Female').length;
       document.getElementById('kpiDocs').textContent = studentsData.filter(s => s.fileUrl && s.fileUrl !== 'No File Uploaded').length;
