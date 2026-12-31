@@ -201,8 +201,8 @@
           </div>
 
           <div>
-            <label for="seatNo">Seat No. (1–300) <span class="req">*</span></label>
-            <input id="seatNo" type="number" min="1" max="300" required placeholder="Enter 1 to 300" />
+            <label for="seatNo">Seat No. (1–80) <span class="req">*</span></label>
+            <input id="seatNo" type="number" min="1" max="80" required placeholder="Enter 1 to 80" />
             <div class="error-msg" id="seatErr"></div>
           </div>
           <div>
@@ -453,8 +453,8 @@
       }
 
       const seatNum = Number(seatNo);
-      if (!seatNo || seatNum < 1 || seatNum > 300) {
-        showMsg('seatErr', 'Seat No. must be between 1 and 300.');
+      if (!seatNo || seatNum < 1 || seatNum > 80) {
+        showMsg('seatErr', 'Seat No. must be between 1 and 80.');
         return;
       } else {
         showMsg('seatErr', '');
