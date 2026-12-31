@@ -391,7 +391,15 @@
         showDashboard();
       }
     }
-
+    // Block second registration from the same device/browser (does not affect Admin Panel)
+    if (!isAdminMode && localStorage.getItem('gv_device_registered') === '1') {
+      const alertBox = document.getElementById('formAlert');
+      alertBox.textContent = 'A registration has already been submitted from this device. Only one registration is allowed per phone.';
+      alertBox.className = 'alert error';
+      document.getElementById('regForm').querySelectorAll('input, select, textarea, button').forEach(el => {
+        el.disabled = true;
+      });
+    }
     function showMsg(id, msg) {
       const el = document.getElementById(id);
       el.textContent = msg;
@@ -550,8 +558,9 @@
           localStorage.setItem('gv_demo_students', JSON.stringify(existing));
         }
 
-        alertBox.textContent = 'Registration submitted successfully!';
+                alertBox.textContent = 'Registration submitted successfully!';
         alertBox.className = 'alert success';
+        localStorage.setItem('gv_device_registered', '1');
         this.reset();
         resetMessages();
       } catch (err) {
