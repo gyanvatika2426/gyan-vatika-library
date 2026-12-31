@@ -578,7 +578,7 @@
         return;
       }
 
-      tbody.innerHTML = list.map((s, i) => `
+            tbody.innerHTML = list.map((s, i) => `
         <tr>
           <td><strong>#${s.seatNo || '-'}</strong></td>
           <td>${fullName(s)}</td>
@@ -587,8 +587,8 @@
           <td>${s.altMobile}</td>
           <td><span class="pill">${s.idType}</span></td>
           <td style="white-space:nowrap;">
-            <button class="btn btn-primary btn-sm" onclick="viewId(${i})">View ID</button>
-            <button class="btn btn-outline btn-sm" onclick="viewDetails(${i})">Details</button>
+            <button class="btn btn-sm" style="background:#f59e0b; color:#fff; border:none;" onclick="editStudent(${i})">Update</button>
+            <button class="btn btn-sm" style="background:#dc2626; color:#fff; border:none; margin-left:4px;" onclick="deleteStudent(${i})">Delete</button>
           </td>
         </tr>
       `).join('');
