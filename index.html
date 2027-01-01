@@ -368,7 +368,6 @@
     // CONFIGURATION — EDIT THESE TWO LINES ON GITHUB BEFORE DEPLOYING ON VERCEL
     // =========================================================================
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzdS5hG_OQzmHQEYWtKqs1Yldk6lTrCbWUeQ6lYWMcC82KnajGLa61VH9Gkot8_jpb/exec';             // Paste your Google Apps Script /exec URL here
-    const ADMIN_PASSWORD = 'Gyanvatika123@'; // Change this to your private admin password
     // =========================================================================
 
     const MOBILE_REGEX = /^[6-9][0-9]{9}$/;
@@ -608,15 +607,26 @@
       }
     });
 
-    // Admin Auth
-    function handleLogin() {
+      // Admin Auth
+    async function handleLogin() {
       const val = document.getElementById('adminPassInput').value;
-      if (val === ADMIN_PASSWORD) {
-        sessionStorage.setItem('gv_admin', '1');
-        showMsg('loginErr', '');
-        showDashboard();
-      } else {
-        showMsg('loginErr', 'Incorrect password.');
+      if (!val) return showMsg('loginErr', 'Enter the admin password.');
+
+      showMsg('loginErr', '');
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'login', password: val })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          sessionStorage.setItem('gv_admin', '1');
+          showDashboard();
+        } else {
+          showMsg('loginErr', result.message || 'Incorrect password.');
+        }
+      } catch (err) {
+        showMsg('loginErr', 'Network error while signing in.');
       }
     }
 
@@ -627,6 +637,67 @@
       document.getElementById('adminPassInput').value = '';
     }
 
+    function openChangePasswordModal() {
+      document.getElementById('modalTitle').textContent = 'Change Admin Password';
+      document.getElementById('modalBody').innerHTML = `
+        <form onsubmit="submitPasswordChange(event)" style="display:grid; gap:12px;">
+          <div>
+            <label>Current Password *</label>
+            <input id="cpCurrent" type="password" required />
+          </div>
+          <div>
+            <label>New Password (min 6 characters) *</label>
+            <input id="cpNew" type="password" minlength="6" required />
+          </div>
+          <div>
+            <label>Confirm New Password *</label>
+            <input id="cpConfirm" type="password" minlength="6" required />
+          </div>
+          <div id="cpErr" class="error-msg"></div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="hideModal()">Cancel</button>
+            <button type="submit" id="cpBtn" class="btn btn-primary btn-sm">Update Password</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    async function submitPasswordChange(e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById('cpCurrent').value;
+      const newPassword = document.getElementById('cpNew').value;
+      const confirmPassword = document.getElementById('cpConfirm').value;
+
+      if (newPassword !== confirmPassword) {
+        return showMsg('cpErr', 'New passwords do not match.');
+      }
+
+      const btn = document.getElementById('cpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+      showMsg('cpErr', '');
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'changePassword', currentPassword, newPassword })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          hideModal();
+          alert('Admin password updated successfully!');
+        } else {
+          showMsg('cpErr', result.message || 'Could not update password.');
+        }
+      } catch (err) {
+        showMsg('cpErr', 'Network error while updating password.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update Password';
+      }
+    }
+    
     function showDashboard() {
       document.getElementById('adminLogin').classList.add('hidden');
       document.getElementById('adminDashboard').classList.remove('hidden');
